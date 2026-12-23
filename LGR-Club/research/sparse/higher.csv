@@ -1,0 +1,9 @@
+graph,k,method,status,answer,wall_s,peak_kib
+inf/inf-roadNet-CA,3,original,time_out,,15.11,1026960
+inf/inf-roadNet-CA,3,sparse,accept,17,1.06,62276
+inf/inf-roadNet-CA,4,original,time_out,,15.09,1079452
+inf/inf-roadNet-CA,4,sparse,accept,28,1.81,62276
+col/ca-citeseer,3,original,time_out,,12.84,815676
+col/ca-citeseer,3,sparse,accept,1634,5.11,143464
+col/ca-dblp-2012,3,original,mem_out,,11.51,198764
+col/ca-dblp-2012,3,sparse,mem_out,,9.04,96164

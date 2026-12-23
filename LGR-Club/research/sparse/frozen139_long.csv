@@ -1,0 +1,4 @@
+graph,k,config,status,answer,remaining_vertices,wall_s,self_time_s,peak_kib
+inf/inf-road-usa,2,frozen_loss,accept,10,0,71.942692,30.887,8098604
+inf/inf-road-usa,3,frozen_loss,accept,16,0,214.139326,172.197,9324548
+inf/inf-road-usa,4,frozen_loss,accept,29,0,123.519808,82.436,8322052

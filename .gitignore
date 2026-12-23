@@ -1,0 +1,11 @@
+# Build artifacts and caches
+LGR-Club/build/
+__pycache__/
+*.pyc
+*.o
+*.d
+
+# Large datasets (not tracked in Git; see README.md)
+instance/139/
+instance/NDR/
+instance/facebook/

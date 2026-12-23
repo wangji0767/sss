@@ -1,0 +1,5 @@
+tasks=9 budget=1000.0s outer=1080.0s mem=30720MiB workers=2
+[1/9] soc/soc-livejournal k=2 time_out ans= rem=4033137 wall=1040.669981s rss=20196396KiB
+[2/9] soc/soc-orkut k=2 outer_timeout ans= rem= wall=1081.864952s rss=14258760KiB
+[3/9] col/ca-hollywood-2009 k=2 mem_out ans= rem=316214 wall=705.509676s rss=7607540KiB
+[4/9] soc/soc-orkut k=3 outer_timeout ans= rem= wall=1081.663182s rss=14115544KiB

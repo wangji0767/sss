@@ -1,0 +1,5 @@
+graph,k,config,status,answer,remaining_vertices,wall_s,self_time_s,peak_kib
+soc/soc-livejournal,2,frozen_loss,time_out,,4033137,1040.669981,1001.878,20196396
+soc/soc-orkut,2,frozen_loss,outer_timeout,,,1081.864952,,14258760
+col/ca-hollywood-2009,2,frozen_loss,mem_out,,316214,705.509676,,7607540
+soc/soc-orkut,3,frozen_loss,outer_timeout,,,1081.663182,,14115544

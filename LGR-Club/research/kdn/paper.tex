@@ -1,0 +1,92 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\setlength{\textwidth}{6.3in}
+\setlength{\oddsidemargin}{0.1in}
+\setlength{\textheight}{9in}
+\setlength{\topmargin}{-0.52in}
+\setlength{\parindent}{1em}
+\title{Maintaining Exact Bounded-Distance Profiles\\during Peeling and Search}
+\author{LGR-Club \quad Technical note}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Maximum $k$-club search uses several statistics of each
+vertex's distance distribution. We show how to maintain these
+statistics without retaining a distance record per reachable pair.
+A half-radius schedule assigns each profile correction to one
+endpoint. A second schedule uses surviving tree edges to certify
+intervals of replacement distances. Each unequal-shell pair needs
+at most two top-level threshold tests. Across 27 graph--radius cases,
+the half-radius schedule with source filtering reduces the geometric
+mean update time by a factor of $1.87$ relative to a directed streaming
+implementation. The two-sided bound reduces work but contributes
+little additional wall-clock improvement over one-sided filtering.
+For search, we retain one compatibility bit per unordered pair and
+show how to reverse updates with a bounded log by recovering the
+old distance shells from a single frozen adjacency row.
+\end{abstract}
+\section{Method}
+\input{method}
+
+\section{Evaluation}
+We peel every vertex in increasing lexicographic order of its current
+$k$-hop degree, profile, and vertex identifier. We disable preprocessing
+and search for this experiment. Each process times neighborhood
+enumeration and deletion, excluding initialization, heap updates and
+digest computation. A rolling digest covers the deletion order and
+the refreshed profiles. It agrees across all variants in each case.
+We use nine graphs (football, jazz, celegansneural, netscience,
+power, email, polblogs, hep-th and PGPgiantcompo) at $k=3,4,5$.
+Each case uses five randomized-order runs per variant on an AMD
+EPYC 7702 with GCC 13.3.0. Ratios are geometric means of paired
+per-case medians. Work counters use separate builds.
+
+\paragraph{Ablations.}
+Directed streams all source shells through $k-1$ and corrects one
+endpoint per ordered pair. It adapts the bounded-hop bitmap idea
+of Dai et al.~\cite{daiCore} to full profiles. This is our
+implementation, not a benchmark of their released system.
+Half uses ownership alone. Batch adds first-shell source filtering.
+Pull changes to on-demand reachability queries. Forward also skips
+descendants of unchanged pairs. Cone adds both threshold bounds.
+All six variants use the same 64-bit word size.
+\begin{center}
+\small
+\begin{tabular}{lrrrr}
+\hline
+Update time ratio & $k=3$ & $k=4$ & $k=5$ & All\\\hline
+Directed / Half & 1.364 & 1.306 & 1.587 & 1.414\\
+Half / Batch & 1.023 & 1.465 & 1.546 & 1.323\\
+Directed / Batch & 1.395 & 1.913 & 2.453 & 1.871\\
+Pull / Forward & 1.059 & 1.255 & 1.289 & 1.197\\
+Forward / Cone & 1.000 & 1.001 & 1.003 & 1.001\\
+Batch / Cone & 0.987 & 1.025 & 1.087 & 1.032\\\hline
+\end{tabular}
+\end{center}
+
+Batch wins all 27 comparisons against Directed and selects $9.19\%$
+of its source occurrences by geometric mean. For $k=3$,
+Half and Batch select identical sources, illustrating timing noise.
+Cone wins 15 of 27 comparisons against Batch. It takes 56.93 ms
+versus 42.44 ms on hep-th at $k=4$, and 32.71 ms versus 44.04 ms
+on email at $k=5$. The geometric mean ratio of unequal-shell
+bit tests for Forward versus Cone is 1.069, but the ratio of
+adjacency entries scanned inside the query routines is only 1.013.
+One word can serve several tests. The bound on individual tests
+therefore does not translate directly into a speedup.
+
+\paragraph{Memory and validation.}
+In a separate three-run comparison on polblogs at $k=4$,
+median process peak memory was 92,364 KiB for the original pair
+index, 5,156 KiB for Batch and 5,228 KiB for Cone. Both streaming
+variants matched a Floyd--Warshall oracle on all 32,768 labeled
+six-vertex graphs after removing vertex zero, at $k=3,\ldots,6$.
+The tests also include sequential deletions and batches crossing
+word boundaries. This experiment covers the global index and predates the block
+initialization used in the following search experiments.
+\clearpage
+\input{rollback}
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

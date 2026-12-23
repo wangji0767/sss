@@ -1,0 +1,161 @@
+% Insert into a LaTeX document with amsmath and amssymb.
+% Bibliography keys are in references.bib.
+\subsection{Exact distance profiles under vertex deletions}
+\label{sec:decremental-profiles}
+
+Let $G$ be a simple, undirected, unweighted graph subject to vertex
+deletions. For every live vertex $u$ we maintain the profile
+$H_u(r)=|\{v:d_G(u,v)=r\}|$, $1\le r\le k$, and its sum.
+The sum supports size tests, the first entry gives the residual
+degree, and the entire profile breaks ties during peeling. For instance,
+deleting one vertex of a five-cycle increases the distance between its
+two neighbors from two to three. For $k=3$, the two neighbors remain
+within range of each other, but both profiles must be corrected.
+
+Classical dynamic neighborhood structures for $k$-club search store
+pair-specific information \cite{changClub}. Bitmap updates for
+distance-generalized cores identify losses of bounded-hop reachability
+\cite{daiCore}. Distance-decaying core decomposition exploits filters
+on unchanged distances \cite{buPeel}. We consider the more specific
+interface of exact bounded distance histograms under online deletions.
+Our method assigns each correction to one endpoint, records both
+departures from and arrivals into distance layers, and reuses certified
+thresholds along a tree rooted at the deleted vertex.
+
+\paragraph{Assigning a correction.}
+Immediately before deleting $x$, a truncated BFS computes shells $S_i$
+at distance $i$ from $x$ and a tree parent $p(v)$ for every discovered
+vertex. Write $G'=G-x$, $D(a,v)=d_{G'}(a,v)$, allowing infinity.
+For $a\in S_i$ and $v\in S_j$,
+\begin{equation}
+ d_G(a,v)=\min\{D(a,v), i+j\}.
+ \label{eq:old-profile-distance}
+\end{equation}
+Indeed, a path avoiding $x$ has length at least $D(a,v)$, and a path
+through $x$ has length at least $i+j$. Conversely, concatenating shortest
+paths to and from $x$ gives a walk of length $i+j$ in $G$.
+Thus a surviving pair needs a correction exactly when $i+j\le k$
+and $D(a,v)>i+j$. Order the endpoints so $i\le j$, breaking ties
+by a fixed within-shell order. Only $i\le\lfloor k/2\rfloor$ can own a
+correction. Decrement both entries at $i+j$, then increment both entries
+at $D(a,v)$ if this distance is at most $k$.
+
+\paragraph{Source reduction.}
+Mark a vertex $a$ if some $y\in S_1$ has $D(a,y)>i+1$ with $i+1\le k$.
+For any changed pair $(a,v)$, take $y$ as the first neighbor of $x$
+on a shortest $x$--$v$ path. If $D(a,y)\le i+1$, its concatenation
+with the surviving suffix of length $j-1$ contradicts $D(a,v)>i+j$.
+Consequently every changed pair with $i,j>1$ has two marked endpoints.
+The first shell supplies these marks while correcting its own pairs.
+
+\paragraph{Two threshold tests for unequal shells.}
+Let $A\subseteq S_i$ be a word-sized batch of sources. Define
+$R_t(v)=\{a\in A:D(a,v)\le t\}$. When $j>i$, the edge
+$(p(v),v)$ survives the deletion. Hence
+\begin{equation}
+ R_{t-1}(p(v))\subseteq R_t(v)\subseteq R_{t+1}(p(v)).
+ \label{eq:threshold-sandwich}
+\end{equation}
+At $t=k$ we use $A$ as the rightmost set. Process target shells in
+increasing order. For $t\ge i+j$ the needed parent thresholds start
+at $i+j-1$, precisely the parent's first relevant threshold.
+After excluding bits that have already arrived, test only bits in
+$R_{t+1}(p(v))\setminus R_{t-1}(p(v))$.
+
+\paragraph{Proposition.}
+For a source $a$ and a target $v$ with $i<j$ and $i+j\le k$, at most
+two top-level membership tests are required, independently of $k$.
+If $D(a,p(v))\le i+j-1$, no test is needed.
+
+\emph{Proof.}
+Let $q=\min\{D(a,p(v)),k+1\}$. For $t<q-1$ the right inclusion in
+\eqref{eq:threshold-sandwich} certifies absence. For $t\ge q+1$
+the left inclusion certifies presence. Only $t=q-1,q$ can be undecided
+in $[i+j,k]$. For $q=k+1$ only $t=k$ remains. When $q\le i+j-1$,
+the base threshold is satisfied. \hfill$\square$
+
+The bound counts requested bits in top-level masks. Equal-shell
+seeds can require more tests, and a single test may trigger multiple
+recursive subqueries. In particular, the proposition does not imply
+constant running time per pair.
+
+\paragraph{Algorithm.}
+A threshold can be queried by the recurrence
+$R_t(v)=R_1(v)\cup\bigcup_{w\in N_{G'}(v)}R_{t-1}(w)$ for $t\ge2$.
+Initialize $R_1$ from the closed neighborhoods of the sources.
+A recursive subquery caches complete words. A top-level query can stop
+once all requested bits are found. At the top level, combine its
+answer with the certified bits before caching. A subquery at vertex
+$z$ with $d_G(x,z)>i+t$ returns the empty set by the triangle inequality.
+
+\begin{quote}
+\small
+\begin{tabbing}
+xx\=xx\=xx\=xx\=xx\=xx\=\kill
+Compute shells and parents. Delete $x$ and subtract $x$ from each relevant profile.\\
+For $i=1,\ldots,\lfloor k/2\rfloor$ do\\
+\>For each batch $A$ in $S_i$ (marked sources only for $i>1$) do\\
+\>\>Initialize one-hop masks and invalidate earlier cache entries.\\
+\>\>For $j=i,\ldots,k-i$ and each $v\in S_j$ do\\
+\>\>\>Skip unmarked targets if $i>1$. Set $d=i+j$.\\
+\>\>\>Evaluate $R_d(v)$ using parent bounds if $j>i$.\\
+\>\>\>Set $M=A\setminus R_d(v)$. If $i=1$ and $M\ne\varnothing$, mark $v$.\\
+\>\>\>Subtract the owned pairs in $M$ from both profiles at $d$.\\
+\>\>\>For $t=d+1,\ldots,k$ while $M\ne\varnothing$ do\\
+\>\>\>\>Resolve $F=M\cap R_t(v)$ using the same bounds.\\
+\>\>\>\>Add owned pairs in $F$ to both profiles at $t$. Set $M=M\setminus F$.\\
+\end{tabbing}
+\end{quote}
+
+A skipped target certifies a full base mask. Equal-shell targets retain
+both orientations for propagation, even though only one orientation
+writes a correction. Once a target's base mask is full, all descendants
+in the tree satisfy their base thresholds. Thus an entire target shell
+with no missing bits ends the batch.
+
+\paragraph{Correctness and storage.}
+The recurrence is exact by induction on the threshold, using a final
+edge of a shortest path. Equation~\eqref{eq:threshold-sandwich}
+preserves this invariant by induction on target shells. The source
+reduction and ownership rule cover each changed unordered pair exactly
+once, and \eqref{eq:old-profile-distance} gives its old layer.
+Monotonicity of $R_t$ identifies its new layer at the first arrival.
+Together with the direct removal of $x$, this proves exactness by
+induction on deletions. The graph, profiles, BFS arrays and reusable
+threshold masks occupy $O(m+nk)$ words. The forward propagation
+variant uses only $O(n)$ scratch words beyond the graph and profiles.
+
+\paragraph{Work charged to changed pairs.}
+For a deletion of $x$, let $C_x$ contain all oriented pairs $(a,p)$
+tested in the schedule with $a\in S_i$, $p\in S_h$, $i\le h$,
+$i+h<k$, and $D(a,p)>i+h$. Include pairs inferred to have changed
+without a query. Include both orientations of equal-shell pairs.
+Let $c_x(p)$ count children in the old BFS tree. The total number
+$Q_x$ of unequal-shell bit tests obeys
+\[
+  Q_x \le 2\sum_{(a,p)\in C_x} c_x(p).
+\]
+Indeed each requested bit must have a changed parent pair by the
+base threshold test. Charge it to the corresponding tree edge and
+source. The proposition limits each charge to two. This bound
+excludes equal-shell seeds. It suggests that two deletions with
+similar ball sizes can differ considerably in query volume.
+
+The running time also depends on mask evaluation. Within a batch,
+each complete recursive state $(z,t)$ is expanded at most once,
+and each top-level state is requested at most once. Besides the
+initial BFS, adjacency edits, batch setup and shell loops, the work
+is bounded by the number of inspected adjacency entries plus the
+number of threshold iterations and profile writes. An unsuccessful
+test can inspect every neighbor. This motivates measuring both
+requested bits and actual edge scans.
+
+\paragraph{A separating instance.}
+Connect $x$ to two hubs, each with $b$ private leaves, with no other
+edges. For the first source shell, there are $2b$ cross-branch
+hub--leaf pairs. A rule that only skips descendants of unchanged
+parents and scans thresholds sequentially tests each such pair
+$k-2$ times, from $3$ through $k$. The two-sided rule tests each only
+at $k$, since its parent is unreachable. This separates the number of
+unequal-shell tests for the specified schedules, without asserting
+a corresponding end-to-end speedup.

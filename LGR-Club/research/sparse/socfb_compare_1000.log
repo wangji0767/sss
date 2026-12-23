@@ -1,0 +1,10 @@
+graphs=18 tasks=270 budget=1000.0s outer=1080.0s mem=30720MiB worker_threads=20 guards=frozen_mod4,huge3,frozen_huge1
+[10/270] socfb-MIT k=2 nopower_batch time_out ans= wall=1000.152963s rss=37436KiB
+[20/270] socfb-MIT k=4 frozen_loss time_out ans= wall=1000.464726s rss=2095692KiB
+[30/270] socfb-CMU k=4 nopower_batch time_out ans= wall=1000.132273s rss=37908KiB
+[40/270] socfb-Duke14 k=3 frozen_loss time_out ans= wall=1001.12479s rss=5418308KiB
+[50/270] socfb-Stanford3 k=2 frozen_loss time_out ans= wall=1000.801155s rss=2330844KiB
+[60/270] socfb-Stanford3 k=4 sparse_nopower time_out ans= wall=1000.169485s rss=80232KiB
+[70/270] socfb-UCSB37 k=3 new_batch time_out ans= wall=1000.307191s rss=131960KiB
+[80/270] socfb-UConn k=2 frozen_loss time_out ans= wall=1000.899689s rss=2918780KiB
+[90/270] socfb-UCLA k=2 sparse_default accept ans=1181 wall=385.899769s rss=95548KiB

@@ -1,0 +1,13 @@
+graph,k,mode,answer_or_digest,seconds,peak_KiB
+path,2,default,10590207264959769302,0.042883,66696
+path,2,stream,10590207264959769302,0.015357,11384
+football,3,default,58,0.097935,3164
+football,3,stream,58,0.225924,4168
+jazz,3,default,174,0.033269,3168
+jazz,3,stream,174,0.035886,3132
+email,2,default,72,0.040294,4180
+email,2,stream,72,0.042507,4192
+polblogs,4,default,1127,2.139693,6236
+polblogs,4,stream,1127,5.730715,6236
+star,2,default,5500,11.820549,11392
+star,2,stream,5500,9.527971,6240

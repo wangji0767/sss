@@ -1,0 +1,3 @@
+graphs=161 total_tasks=483 remaining=460 existing=23 budget=3600.0s outer=3720.0s mem=12288MiB workers=4 config=sparse_nopower
+[10/460] 139/fb/socfb-A-anon k=3 time_out ans= lb=8846 wall=3600.457698s rss=1522156KiB
+[20/460] 139/tec/tech-as-skitter k=3 time_out ans= lb=57026 wall=3600.311162s rss=713984KiB
