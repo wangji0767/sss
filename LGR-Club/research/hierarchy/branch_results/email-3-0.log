@@ -1,8 +1,0 @@
-V:1133
-E:5451
-GV:603
-GE:3839
-CRITICAL:policy=full,checked=1353,deleted=465,failed=888,queue_refreshes=129349,remaining_vertices=603,remaining_edges=3839,residual_hash=16678953567726209377,model_loaded=0,stopped=0,partial=0,time=1.614383
-TIME:40.000
-CPU_TIME:39.995555
-OUT:time_out

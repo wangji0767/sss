@@ -1,8 +1,0 @@
-tasks=6 budget=1000.0s outer=1080.0s mem=30720MiB workers=3
-[1/6] soc/soc-orkut k=3 no-power time_out ans= lb=50600 wall=1001.531322s rss=7641656KiB pre_rss=931548 rem=2783272
-[2/6] soc/soc-orkut k=4 default time_out ans= lb=951499 wall=1001.879071s rss=7647024KiB pre_rss=919964 rem=2963489
-[3/6] soc/soc-orkut k=3 default time_out ans= lb=50600 wall=1001.90759s rss=7639476KiB pre_rss=931852 rem=2783272
-[4/6] col/ca-hollywood-2009 k=2 default time_out ans= lb=11468 wall=1000.933369s rss=5581116KiB pre_rss=463956 rem=455980
-[5/6] col/ca-hollywood-2009 k=2 no-power time_out ans= lb=11468 wall=1000.994119s rss=5566532KiB pre_rss=463956 rem=455980
-[6/6] soc/soc-orkut k=4 no-power time_out ans= lb=951499 wall=1001.547559s rss=7649944KiB pre_rss=919968 rem=2963489
-done mismatches=0 csv=research/sparse/large139_memfix.csv

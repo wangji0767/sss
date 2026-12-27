@@ -37,6 +37,16 @@ make
 ./build/bin/mkcb path/to/graph.txt -k 3 -time 3600
 ```
 
+For the default `mkcb` binary, add `-pivot-bound` to check the include
+branch before changing the search index. It pairs incompatible candidates in
+the pivot's closed ball and tries to replace each pair with two disjoint
+pairs. The option is off by default. See the [algorithm, proof and benchmark
+results](research/pivot/README.md).
+
+```bash
+./build/bin/mkcb ../instance/DIMACS/football.txt -k 3 -pivot-bound -quiet
+```
+
 Use the released LGR learned reduction policy with:
 
 ```bash
@@ -55,6 +65,66 @@ graph files, non-positive resource limits, and `k<2`. The released learned
 model contains policies for `k=2,3,4`; learned-policy runs outside this range
 are rejected.
 
+
+### Minimal DROP lower bound
+
+```bash
+make clean-drop
+./build/bin/layer1-runner ../instance/DIMACS/football.txt 3 layer1_peel_drop
+make check-clean-drop
+```
+
+[Layer1PeelDrop.hpp](src/Layer1PeelDrop.hpp) runs Layer1, Cert-Peel,
+exact lexicographic DROP peeling and one greedy pass in vertex ID order.
+Use `auto result = layer1_peel_drop::solve(adj, k);` with a simple undirected
+graph and zero-based vertex IDs. The final lower bound and original vertex
+IDs are in `result.solution.bound` and `result.solution.club`. The pipeline
+retains the Layer1 witness when peeling finds no improvement. The greedy
+pass guarantees feasibility. A later insertion can make an earlier skipped
+vertex eligible.
+
+[CleanDrop.hpp](src/CleanDrop.hpp) provides the standalone peeling and
+backfill stages. [Comparison with the swap variant](research/clean_drop/minimal.csv)
+covers 172 instances.
+
+### Build the new KDN after Layer1 and Cert-Peel
+
+```bash
+make layer1-kdn
+./build/bin/layer1-runner ../instance/DIMACS/dolphins.txt 3 layer1_peel_kdn
+make check-layer1-kdn
+```
+
+This experiment stops after indexing the residual induced graph. It does
+not run DROP or branch-and-bound. Input files use one-based vertex IDs.
+`LB` and `WITNESS` report the initial bound and witness size.
+`REMAINING` counts survivors. `KDN_MS` includes compaction and Guard
+initialization. `KDN_MIN` and `KDN_MAX` describe closed k-ball sizes
+including the root. When Peel empties the graph, `KDN_BUILT=0` and the
+original witness is optimal.
+
+Use [Layer1PeelKDN.hpp](src/Layer1PeelKDN.hpp) for in-process access.
+Pass a simple undirected adjacency list with zero-based IDs.
+
+```cpp
+auto r = layer1_peel_kdn::build(adj, k);
+if (r.index) {
+    for (int v = 0; v < r.peel.remaining; ++v) {
+        int original = r.original_id[v];
+        int ball = r.index->count(v);
+        int last_layer = r.index->count(v, k);
+        // Use the original ID, closed ball size and exact distance-k count.
+    }
+}
+```
+
+The original witness stays in `r.lower.witness` even when some of its
+vertices are peeled. When the index exists, `r.local_id` maps original
+IDs to compact IDs or -1 for deleted vertices. Check `r.peel.timed_out`
+before treating an absent index as a solved instance. An optional call
+to `r.index->run()` consumes the built index and returns a DROP core in
+compact IDs. The full component and backfill wrapper in
+[ExactDropKDN.hpp](src/ExactDropKDN.hpp) is separate.
 
 ### Exact search without a power graph
 
@@ -290,3 +360,11 @@ done
 完整求解器测试见 [bench_kdn.py](tests/bench_kdn.py)。原版在每次更新单根时读取系统内存统计，batch 在初始化和删点过程中定期检查。完整求解时间也受 DSATUR、搜索顺序和其他模块影响。分批传播仍可能在大球和大量起点同时出现时耗时。
 
 [九组完整求解记录](tests/kdn_results.csv)来自替换 BnB 前的本机单次运行，均正常结束且两版答案一致。前七组在规约后没有剩余顶点，football 的两组继续执行分支搜索。另在 `../instance/139/realworld_graphs/graphs/col/` 下用 k=3、128 MiB 测试，原版均在申请内存时返回 mem_out。batch 在 ca-HepPh 上用 5.65 CPU 秒、27820 KiB 得到 2268，在 ca-CondMat 上用 67.45 CPU 秒、33564 KiB 得到 830。后者 30 秒预算不足，延长为 80 秒后完成，其中全局规约约 60.78 秒。
+
+### DROP lower-bound experiments
+
+[Method, proof and reproduction](research/drop_quality/README.md) and
+[measurements](research/drop_quality/RESULTS.md) cover alternative centers,
+single-blocker exchanges and joint insertion. Build with `make drop-quality`
+and run sanitizers with `make check-drop-quality`. The optional C++ entry
+`club_improve::solve_after_peel(adj, k)` uses Layer1 and Cert-Peel first.

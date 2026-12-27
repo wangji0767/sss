@@ -1,3 +1,0 @@
-graphs=18 tasks=175 existing=95 budget=1000.0s outer=1080.0s mem=30720MiB worker_threads=20 guards=frozen_mod2,high1,huge2,frozen_huge1
-[10/175] socfb-UCLA k=3 new_batch time_out ans= wall=1000.619939s rss=202908KiB
-[20/175] socfb-Wisconsin87 k=2 nopower_batch accept ans=3485 wall=9.563143s rss=94788KiB

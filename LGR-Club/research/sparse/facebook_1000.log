@@ -1,3 +1,0 @@
-graphs=30 total_tasks=360 remaining=360 existing=0 budget=1000.0s outer=1080.0s mem=30720MiB workers=20
-[10/360] socfb-uci-uni.txt k=4 sparse_default time_out ans= wall=1001.848038s rss=12100568KiB
-[20/360] socfb-A-anon.txt k=2 sparse_default accept ans=4916 wall=93.911203s rss=759740KiB

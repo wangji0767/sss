@@ -15,6 +15,9 @@
 #include "BitKDN.hpp"
 #else
 #include "SearchKDN.hpp"
+#ifndef LGR_NO_POWER
+#include "PivotBound.hpp"
+#endif
 #endif
 #include "LargeKLowerBound.hpp"
 using namespace std;
@@ -34,6 +37,9 @@ struct SolverParams {
     string reduction_trace_file;
     bool enable_stage1 = true;
     bool enable_stage2 = true;
+#if !defined(LGR_NO_POWER) && !defined(LGR_LEGACY_BNB)
+    bool pivot_bound = false;
+#endif
     bool bnb_criticalq = false;
     bool preprocess_only = false;
     bool quiet = false;
@@ -68,6 +74,9 @@ Graph Parse(int argc, char* argv[]) {
             "usage: mkcb <input_file> [-k <val>] [-time <val>] "
 #ifdef LGR_NO_POWER
             "[-anchor-depth <nonnegative integer>] "
+#endif
+#if !defined(LGR_NO_POWER) && !defined(LGR_LEGACY_BNB)
+            "[-pivot-bound] "
 #endif
             "[-reduction-time <val>] [-mem <val>] "
             "[-reduction <full|criticalq|drm>] [-critical-model <path>] "
@@ -104,6 +113,10 @@ Graph Parse(int argc, char* argv[]) {
             Params.anchor_depth = parse_int(require_value(i, arg), arg);
             if (Params.anchor_depth < 0)
                 throw std::invalid_argument("-anchor-depth must be nonnegative");
+#endif
+#if !defined(LGR_NO_POWER) && !defined(LGR_LEGACY_BNB)
+        } else if (arg == "-pivot-bound") {
+            Params.pivot_bound = true;
 #endif
         } else if (arg == "-time") {
             Params.time = parse_double(require_value(i, arg), arg);
@@ -277,6 +290,9 @@ struct Context {
     BitKDN::KDN bitkdn;
 #else
     KDN::SearchIndex bitkdn;
+#ifndef LGR_NO_POWER
+    pivot::Matching pivot_bound;
+#endif
 #endif
 
     vector<int> global_k_size;
@@ -1766,7 +1782,14 @@ void Search(pair<int, int> op, Set &F, Set& U) {
         BACK();
         return;
     }
-    Search({pick, 1}, F, U);
+    bool skip_include = false;
+#if !defined(LGR_NO_POWER) && !defined(LGR_LEGACY_BNB)
+    skip_include = Params.pivot_bound &&
+        ctx.pivot_bound.reject(ctx.bitkdn,pick,F,U,best_sz);
+#endif
+    if (!skip_include) {
+        Search({pick, 1}, F, U);
+    }
     
     if (F.size() + U.size() <= best_sz + 1) {
         BACK();

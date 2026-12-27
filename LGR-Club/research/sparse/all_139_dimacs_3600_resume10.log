@@ -1,7 +1,0 @@
-graphs=161 total_tasks=483 remaining=460 existing=23 budget=3600.0s outer=3720.0s mem=12288MiB workers=5 config=sparse_nopower
-[10/460] 139/col/ca-hollywood-2009 k=4 time_out ans= lb=271408 wall=3600.911392s rss=3746240KiB
-[20/460] 139/col/ca-coauthors-dblp k=3 time_out ans= lb=4369 wall=3600.28908s rss=1831288KiB
-[30/460] 139/soc/soc-digg k=4 time_out ans= lb=129649 wall=3600.259231s rss=422776KiB
-[40/460] 139/web/web-wikipedia2009 k=4 time_out ans= lb=2699 wall=3600.172429s rss=498188KiB
-[50/460] 139/soc/soc-flickr k=4 time_out ans= lb=60773 wall=3600.222964s rss=244144KiB
-[60/460] 139/sci/sc-shipsec5 k=3 accept ans=187 lb=99 wall=215.698112s rss=373188KiB

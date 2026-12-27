@@ -1,4 +1,0 @@
-tasks=12 budget=1000.0s outer=1080.0s mem=30720MiB serial=1
-[1/12] inf/inf-road-usa k=2 accept ans=10 rem=0 wall=71.942692s rss=8098604KiB
-[2/12] inf/inf-road-usa k=3 accept ans=16 rem=0 wall=214.139326s rss=9324548KiB
-[3/12] inf/inf-road-usa k=4 accept ans=29 rem=0 wall=123.519808s rss=8322052KiB

@@ -1,3 +1,0 @@
-graphs=161 total_tasks=483 remaining=483 existing=0 budget=3600.0s outer=3720.0s mem=12288MiB workers=30 config=sparse_nopower
-[10/483] 139/web/web-uk-2005 k=2 accept ans=851 lb=851 wall=66.313362s rss=590336KiB
-[20/483] 139/sci/sc-pwtk k=2 accept ans=180 lb=180 wall=7.024599s rss=135868KiB
