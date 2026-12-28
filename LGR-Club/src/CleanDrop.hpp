@@ -34,6 +34,10 @@ struct DropResult {
 
 namespace detail {
 
+struct NoopPoll {
+    void operator()() const noexcept {}
+};
+
 // Checks whether vertex s reaches all target_size vertices in `in_c` within distance k.
 inline bool ecc_at_most_k(const Graph& g, int s, int k, int target_size,
                           const std::vector<std::uint8_t>& in_c,
@@ -342,9 +346,11 @@ public:
     long long batches = 0;
     long long refreshed = 0;
 
+    template <class Poll = detail::NoopPoll>
     void run(Graph input, int k_val,
              std::vector<int>& out_core,
-             std::vector<int>& out_removed) {
+             std::vector<int>& out_removed,
+             Poll poll = {}) {
         if (k_val < 2) throw std::invalid_argument("GuardPeeler requires k >= 2");
         g_ = std::move(input);
         n_ = static_cast<int>(g_.size());
@@ -378,6 +384,7 @@ public:
         std::vector<int> ids(n_);
         std::iota(ids.begin(), ids.end(), 0);
         for (int i = 0; i < n_; i += 64) {
+            poll();
             evaluate(ids.data() + i, std::min(64, n_ - i));
         }
         for (int v = 0; v < n_; ++v) push(v);
@@ -386,7 +393,9 @@ public:
         out_removed.reserve(n_);
 
         while (alive_ > 0) {
+            poll();
             while (dirty_[heap_[0]]) {
+                poll();
                 int roots[64];
                 int c = 0;
                 while (c < 64 && !heap_.empty() && dirty_[heap_[0]]) roots[c++] = pop();
@@ -410,7 +419,8 @@ public:
 };
 
 // Single-pass greedy backfill in vertex-ID order.
-inline void greedy_backfill(const Graph& g, int k, std::vector<int>& club) {
+template <class Poll = detail::NoopPoll>
+inline void greedy_backfill(const Graph& g, int k, std::vector<int>& club, Poll poll = {}) {
     const int n = static_cast<int>(g.size());
     std::vector<std::uint8_t> in_c(n, 0u);
     std::vector<int> conn(n, 0);
@@ -424,6 +434,7 @@ inline void greedy_backfill(const Graph& g, int k, std::vector<int>& club) {
     std::vector<int> bq(n);
 
     for (int v = 0; v < n; ++v) {
+        if ((v & 63) == 0) poll();
         if (!in_c[v] && conn[v] > 0) {
             if (detail::ecc_at_most_k(g, v, k, static_cast<int>(club.size()) + 1,
                                       in_c, stamp, epoch, bq)) {
@@ -436,14 +447,18 @@ inline void greedy_backfill(const Graph& g, int k, std::vector<int>& club) {
 }
 
 // When no component beats current_lb, club stays empty. Keep the incumbent witness.
+template <class Poll = detail::NoopPoll>
 inline DropResult solve_drop(const Graph& adj, int k,
                              const std::vector<std::uint8_t>& alive,
-                             int current_lb = 0) {
+                             int current_lb = 0,
+                             std::vector<int>* out_rank = nullptr,
+                             Poll poll = {}) {
     if (k < 2) throw std::invalid_argument("solve_drop requires k >= 2");
     if (alive.size() != adj.size()) throw std::invalid_argument("alive size mismatch");
     const int n = static_cast<int>(adj.size());
     DropResult res;
     res.bound = std::max(0, current_lb);
+    if (out_rank) out_rank->assign(n, n);
     if (n == 0) return res;
 
     // Decompose G[alive] into connected components larger than res.bound (largest first).
@@ -475,8 +490,10 @@ inline DropResult solve_drop(const Graph& adj, int k,
 
     std::vector<int> local_id(n, -1);
     GuardPeeler peeler;
+    int next_rank = 0;
 
     for (const auto& comp : comps) {
+        poll();
         const int nc = static_cast<int>(comp.size());
         if (nc <= res.bound) break;
         if (k >= nc - 1) {
@@ -495,11 +512,14 @@ inline DropResult solve_drop(const Graph& adj, int k,
         for (int orig : comp) local_id[orig] = -1;
 
         std::vector<int> core, removed;
-        peeler.run(sub, k, core, removed);
+        peeler.run(sub, k, core, removed, poll);
         res.batches += peeler.batches;
         res.refreshed += peeler.refreshed;
+        if (out_rank) {
+            for (int u : removed) (*out_rank)[comp[u]] = next_rank++;
+        }
 
-        greedy_backfill(sub, k, core);
+        greedy_backfill(sub, k, core, poll);
 
         if (static_cast<int>(core.size()) > res.bound) {
             res.bound = static_cast<int>(core.size());

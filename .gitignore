@@ -1,6 +1,0 @@
-# Build artifacts and caches
-LGR-Club/build/
-__pycache__/
-*.pyc
-*.o
-*.d
